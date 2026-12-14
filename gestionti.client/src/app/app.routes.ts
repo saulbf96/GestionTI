@@ -32,8 +32,9 @@ export const routes: Routes = [
       // Colaboradores
       {
         path: 'usuarios',
-        loadComponent: pending,
-        ...page({ title: 'Colaboradores', subtitle: 'Registro y control de colaboradores.', module: 'Usuarios / Altas' }),
+        title: 'Colaboradores',
+        loadComponent: () =>
+          import('./features/colaboradores/lista/colaboradores-lista').then((m) => m.ColaboradoresLista),
       },
       {
         path: 'usuarios/nuevo',

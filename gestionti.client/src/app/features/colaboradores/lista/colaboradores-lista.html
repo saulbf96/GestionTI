@@ -1,0 +1,166 @@
+<app-page-header title="Colaboradores" [subtitle]="subtitulo()" [breadcrumbs]="[]">
+  @if (puedeDarDeAlta()) {
+    <a mat-flat-button routerLink="/usuarios/nuevo" data-testid="btn-alta-colaborador">
+      <mat-icon>add</mat-icon>
+      Alta de colaborador
+    </a>
+  }
+</app-page-header>
+
+<!-- Pestañas por estatus con su total -->
+<div class="pestanas" role="tablist" aria-label="Estatus del colaborador">
+  @for (p of pestanas; track p.testId) {
+    <button
+      type="button"
+      role="tab"
+      class="pestana"
+      [class.activa]="filtros().estatus === p.estatus"
+      [attr.aria-selected]="filtros().estatus === p.estatus"
+      [attr.data-testid]="'tab-' + p.testId"
+      (click)="seleccionarEstatus(p.estatus)"
+    >
+      {{ p.label }}
+      @if (conteo(); as c) {
+        <span class="conteo gti-mono gti-num" [attr.data-testid]="'conteo-' + p.testId">{{ formato(c[p.conteo]) }}</span>
+      }
+    </button>
+  }
+</div>
+
+<!-- Búsqueda y filtros -->
+<div class="filtros">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="buscar">
+    <mat-icon matPrefix>search</mat-icon>
+    <input
+      matInput
+      type="search"
+      [formControl]="buscar"
+      placeholder="No. de empleado, nombre, correo o usuario de red"
+      aria-label="Buscar colaborador"
+      maxlength="100"
+      autocomplete="off"
+      data-testid="buscar-colaborador"
+    />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filtro">
+    <mat-label>Área</mat-label>
+    <mat-select [value]="filtros().idArea" (valueChange)="filtrarArea($event)" data-testid="filtro-area">
+      <mat-option [value]="null">Todas</mat-option>
+      @for (a of areas(); track a.id) {
+        <mat-option [value]="a.id">{{ a.nombre }}@if (!a.activo) { (inactiva) }</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filtro">
+    <mat-label>Campaña</mat-label>
+    <mat-select [value]="filtros().idCampana" (valueChange)="filtrarCampana($event)" data-testid="filtro-campana">
+      <mat-option [value]="null">Todas</mat-option>
+      @for (c of campanas(); track c.id) {
+        <mat-option [value]="c.id">{{ c.nombre }}@if (!c.activo) { (inactiva) }</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  @if (hayFiltros()) {
+    <button mat-button type="button" (click)="limpiarFiltros()" data-testid="btn-limpiar-filtros">
+      Limpiar filtros
+    </button>
+  }
+</div>
+
+<!-- Tabla -->
+<section class="tarjeta" aria-label="Lista de colaboradores">
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate" class="carga" aria-label="Cargando colaboradores" />
+  }
+
+  @if (error()) {
+    <div class="estado" role="alert" data-testid="estado-error">
+      <mat-icon aria-hidden="true" class="icono-error">cloud_off</mat-icon>
+      <div>
+        <h2>No se pudo cargar la lista</h2>
+        <p>Revisa tu conexión e inténtalo de nuevo. Si continúa, avisa al área de TI.</p>
+      </div>
+      <button mat-stroked-button type="button" (click)="reintentar()" data-testid="btn-reintentar">Reintentar</button>
+    </div>
+  } @else if (pagina(); as p) {
+    @if (p.items.length === 0) {
+      <div class="estado" data-testid="estado-vacio">
+        <mat-icon aria-hidden="true">group_off</mat-icon>
+        @if (hayFiltros() || filtros().estatus) {
+          <div>
+            <h2>Sin resultados</h2>
+            <p>Ningún colaborador coincide con la búsqueda o los filtros.</p>
+          </div>
+          <button mat-stroked-button type="button" (click)="limpiarFiltros(); seleccionarEstatus(null)">Ver todos</button>
+        } @else {
+          <div>
+            <h2>Aún no hay colaboradores</h2>
+            <p>Registra el primero con el botón “Alta de colaborador”.</p>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="scroll">
+        <table data-testid="tabla-colaboradores">
+          <thead>
+            <tr>
+              <th scope="col">No. empleado</th>
+              <th scope="col">Colaborador</th>
+              <th scope="col">Puesto</th>
+              <th scope="col">Área</th>
+              <th scope="col">Campaña</th>
+              <th scope="col">Usuario de red</th>
+              <th scope="col">Estatus</th>
+              <th scope="col">Ingreso</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of p.items; track c.id) {
+              <tr data-testid="fila-colaborador" [attr.data-no-empleado]="c.noEmpleado">
+                <td>
+                  <a class="gti-mono enlace" [routerLink]="['/usuarios', c.id]" [attr.aria-label]="'Ver ficha de ' + nombreCompleto(c)">
+                    {{ c.noEmpleado }}
+                  </a>
+                </td>
+                <td>
+                  <div class="persona">
+                    <span class="avatar" aria-hidden="true">{{ iniciales(c) }}</span>
+                    <div>
+                      <span class="nombre">{{ nombreCompleto(c) }}</span>
+                      @if (c.correo) {
+                        <span class="secundario">{{ c.correo }}</span>
+                      }
+                    </div>
+                  </div>
+                </td>
+                <td>{{ c.puesto }}</td>
+                <td>{{ c.area }}</td>
+                <td>{{ c.campana }}</td>
+                <td class="gti-mono">{{ c.usuarioAD ?? '—' }}</td>
+                <td>
+                  <span class="estatus" [attr.data-estatus]="c.estatus">
+                    <span class="punto" aria-hidden="true"></span>{{ estatusLabel[c.estatus] }}
+                  </span>
+                </td>
+                <td class="gti-mono">{{ fechaCorta(c.fechaIngreso) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <mat-paginator
+        [length]="p.total"
+        [pageIndex]="filtros().pagina - 1"
+        [pageSize]="filtros().tamanoPagina"
+        [pageSizeOptions]="tamanos"
+        (page)="cambiarPagina($event)"
+        aria-label="Paginación de colaboradores"
+        data-testid="paginador"
+      />
+    }
+  }
+</section>
