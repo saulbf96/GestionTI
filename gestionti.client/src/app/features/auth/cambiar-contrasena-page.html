@@ -1,0 +1,110 @@
+<div class="auth">
+  <app-auth-panel />
+
+  <main class="lado-form">
+    <div class="contenedor">
+      <div class="logo-movil"><app-logo-uno [ancho]="140" /></div>
+
+      <h1>{{ obligatorio() ? 'Crea tu contraseña' : 'Cambiar contraseña' }}</h1>
+      <p class="subtitulo">
+        @if (obligatorio()) {
+          Entraste con una contraseña temporal. Por seguridad, crea una nueva para continuar.
+        } @else {
+          Al cambiarla se cerrará tu sesión en los demás equipos.
+        }
+      </p>
+
+      @if (error(); as e) {
+        <div class="aviso error" role="alert" data-testid="error-cambio">
+          <mat-icon aria-hidden="true">error</mat-icon>
+          <span>{{ e }}</span>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        <!-- Campo oculto para que el gestor de contraseñas asocie el usuario -->
+        <input type="text" name="username" [value]="usuario()" autocomplete="username" hidden />
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ obligatorio() ? 'Contraseña temporal' : 'Contraseña actual' }}</mat-label>
+          <input
+            matInput
+            [type]="ver() ? 'text' : 'password'"
+            formControlName="contrasenaActual"
+            autocomplete="current-password"
+            required
+            data-testid="campo-contrasena-actual"
+          />
+          @if (obligatorio()) {
+            <mat-hint>Escribe la contraseña temporal que te dio el administrador.</mat-hint>
+          }
+          <mat-error>{{ mensaje('contrasenaActual') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Nueva contraseña</mat-label>
+          <input
+            matInput
+            [type]="ver() ? 'text' : 'password'"
+            formControlName="nuevaContrasena"
+            autocomplete="new-password"
+            maxlength="128"
+            required
+            data-testid="campo-nueva-contrasena"
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="ver.set(!ver())"
+            [attr.aria-label]="ver() ? 'Ocultar contraseñas' : 'Mostrar contraseñas'"
+            [attr.aria-pressed]="ver()"
+          >
+            <mat-icon>{{ ver() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error data-testid="error-nueva-contrasena">{{ mensaje('nuevaContrasena') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Confirmar nueva contraseña</mat-label>
+          <input
+            matInput
+            [type]="ver() ? 'text' : 'password'"
+            formControlName="confirmacion"
+            autocomplete="new-password"
+            maxlength="128"
+            required
+            data-testid="campo-confirmacion"
+          />
+          <mat-error data-testid="error-confirmacion">{{ mensaje('confirmacion') }}</mat-error>
+        </mat-form-field>
+
+        <ul class="requisitos" aria-label="Requisitos de la contraseña">
+          @for (r of requisitos(); track r.id) {
+            <li [class.cumple]="r.cumple" [attr.data-testid]="'requisito-' + r.id">
+              <mat-icon aria-hidden="true">{{ r.cumple ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+              {{ r.texto }}<span class="solo-lector">{{ r.cumple ? ': cumple' : ': pendiente' }}</span>
+            </li>
+          }
+        </ul>
+
+        <button mat-flat-button type="submit" class="btn-principal" [disabled]="guardando()" data-testid="btn-guardar-contrasena">
+          @if (guardando()) {
+            <mat-spinner diameter="18" aria-hidden="true" />
+            Guardando…
+          } @else {
+            Guardar contraseña
+          }
+        </button>
+      </form>
+
+      @if (obligatorio()) {
+        <button mat-button type="button" class="secundaria" (click)="salir()" data-testid="btn-salir-cambio">Salir</button>
+      } @else {
+        <button mat-button type="button" class="secundaria" (click)="cancelar()" data-testid="btn-cancelar-cambio">
+          Cancelar
+        </button>
+      }
+    </div>
+  </main>
+</div>

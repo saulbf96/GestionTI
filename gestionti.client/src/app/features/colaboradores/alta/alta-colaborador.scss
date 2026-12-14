@@ -1,0 +1,412 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin: 0 0 16px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.tarjeta {
+  padding: 20px;
+  background: var(--gti-surface);
+  border-radius: var(--gti-radius-card);
+  box-shadow: var(--gti-shadow-card);
+}
+
+.secundario,
+.tenue {
+  color: var(--gti-text-3);
+}
+
+/* ---- Pasos ---- */
+.pasos {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.paso {
+  display: flex;
+  flex: 1 0 auto;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+
+  // Línea entre pasos.
+  &:not(:last-child)::after {
+    flex: 1;
+    min-width: 24px;
+    height: 2px;
+    margin-left: 8px;
+    background: var(--gti-border);
+    content: '';
+  }
+
+  .numero {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 2px solid var(--gti-border-strong);
+    border-radius: 50%;
+    background: var(--gti-surface);
+    color: var(--gti-text-2);
+    font-weight: 700;
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .texto {
+    display: flex;
+    flex-direction: column;
+    white-space: nowrap;
+
+    small {
+      color: var(--gti-text-3);
+      font-size: 12px;
+    }
+  }
+
+  &.actual .numero {
+    border-color: var(--gti-primary);
+    background: var(--gti-primary);
+    color: #fff;
+    box-shadow: 0 0 0 4px var(--gti-soft);
+  }
+
+  &.hecho .numero {
+    border-color: var(--gti-success);
+    background: var(--gti-success);
+    color: #fff;
+  }
+
+  &.deshabilitado {
+    opacity: 0.6;
+  }
+}
+
+/* ---- Rejilla principal ---- */
+.rejilla {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+
+.principal,
+.lateral {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.campos {
+  display: grid;
+  gap: 4px 16px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+/* Resumen de errores */
+.alerta {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #fecaca;
+  border-radius: var(--gti-radius-card);
+  background: #fef2f2;
+  color: #991b1b;
+
+  &:focus {
+    outline: 2px solid var(--gti-danger);
+    outline-offset: 2px;
+  }
+
+  mat-icon {
+    flex: none;
+    color: var(--gti-danger);
+  }
+
+  strong {
+    display: block;
+  }
+
+  p {
+    margin: 4px 0 0;
+  }
+
+  .enlace-campo {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+}
+
+/* Tipo de usuario: opciones tipo tarjeta */
+.tipo-usuario {
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-weight: 500;
+  }
+
+  .obligatorio {
+    color: var(--gti-danger);
+  }
+
+  .opciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .opcion {
+    min-height: 44px;
+    padding: 0 12px 0 4px;
+    border: 1px solid var(--gti-border-strong);
+    border-radius: var(--gti-radius-field);
+    transition:
+      border-color var(--gti-duration) var(--gti-easing),
+      background-color var(--gti-duration) var(--gti-easing);
+
+    &.mat-mdc-radio-checked {
+      border-color: var(--gti-primary);
+      background: var(--gti-soft);
+      box-shadow: 0 0 0 1px var(--gti-primary);
+    }
+  }
+
+  .error-texto {
+    margin: 8px 0 0;
+    color: var(--gti-danger);
+    font-size: 12px;
+  }
+}
+
+/* Acciones */
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+
+  .spinner-boton {
+    display: inline-block;
+    margin-right: 8px;
+    vertical-align: middle;
+    --mat-progress-spinner-active-indicator-color: #fff;
+  }
+}
+
+/* Vista previa */
+.vista {
+  margin: 0;
+
+  > div {
+    display: flex;
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--gti-border);
+
+    &:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+  }
+
+  dt {
+    flex: 0 0 72px;
+    color: var(--gti-text-2);
+  }
+
+  dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.chip {
+  padding: 2px 10px;
+  border-radius: var(--gti-radius-pill);
+  background: var(--gti-soft);
+  color: var(--gti-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.chip-error {
+  background: #fef2f2;
+  color: var(--gti-danger);
+}
+
+.titulo-con-chip {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+
+  h2 {
+    margin-bottom: 12px;
+  }
+}
+
+/* Validaciones */
+.validaciones {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+
+    mat-icon {
+      flex: none;
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      color: var(--gti-text-3);
+    }
+
+    small {
+      margin-left: auto;
+      color: var(--gti-text-3);
+    }
+
+    &[data-estado='ok'] mat-icon {
+      color: var(--gti-success);
+    }
+
+    &[data-estado='error'] mat-icon {
+      color: var(--gti-danger);
+    }
+
+    &[data-estado='paso2'] {
+      color: var(--gti-text-3);
+    }
+  }
+}
+
+/* Alta registrada */
+.exito {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+
+  .icono-exito {
+    flex: none;
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+    color: var(--gti-success);
+  }
+
+  .exito-texto {
+    flex: 1 1 320px;
+
+    h2 {
+      margin-bottom: 4px;
+    }
+
+    p {
+      margin: 0;
+      color: var(--gti-text-2);
+    }
+  }
+
+  .exito-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
+
+/* ---- Celular: botones a lo ancho y pasos compactos ---- */
+@media (width < 600px) {
+  .tarjeta {
+    padding: 16px;
+  }
+
+  // Solo se ve el texto del paso actual; los demás quedan como números.
+  .paso:not(.actual):not(.hecho) .texto {
+    display: none;
+  }
+
+  .acciones {
+    flex-direction: column-reverse;
+    align-items: stretch;
+
+    a,
+    button {
+      width: 100%;
+      min-height: 44px;
+    }
+  }
+
+  .tipo-usuario .opcion {
+    flex: 1 1 100%;
+  }
+
+  .exito-acciones {
+    width: 100%;
+
+    a,
+    button {
+      flex: 1;
+      min-height: 44px;
+    }
+  }
+}
+
+/* ---- Tablet: dos columnas de campos ---- */
+@media (width >= 720px) {
+  .campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---- Escritorio: formulario + columna lateral fija a la derecha ---- */
+@media (width >= 1200px) {
+  .rejilla {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+
+  .lateral {
+    position: sticky;
+    top: calc(var(--gti-topbar-height) + 16px);
+  }
+}

@@ -11,4 +11,4 @@ namespace GestionTI.Server.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize(Policy = AppPolicies.Read)]
-public abstract class ApiControllerBase : ControllerBase;
+public abstract class ApiControllerBase : ControllerBase;  

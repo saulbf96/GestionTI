@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { roleGuard, sessionGuard } from './core/session/session.guards';
+import { cambioContrasenaGuard, loginGuard, roleGuard, sessionGuard } from './core/session/session.guards';
 import { OPERATOR_ROLES } from './core/session/session.model';
 import { Shell } from './layout/shell/shell';
 import { PageData } from './shared/page-header/page-header';
@@ -12,6 +12,18 @@ function page(data: PageData): { data: PageData; title: string } {
 }
 
 export const routes: Routes = [
+  {
+    path: 'login',
+    title: 'Iniciar sesión',
+    canActivate: [loginGuard],
+    loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'cambiar-contrasena',
+    title: 'Cambiar contraseña',
+    canActivate: [cambioContrasenaGuard],
+    loadComponent: () => import('./features/auth/cambiar-contrasena-page').then((m) => m.CambiarContrasenaPage),
+  },
   {
     path: 'sin-acceso',
     title: 'Sin acceso',
@@ -38,13 +50,10 @@ export const routes: Routes = [
       },
       {
         path: 'usuarios/nuevo',
-        loadComponent: pending,
+        title: 'Alta de colaborador',
         canActivate: [roleGuard(...OPERATOR_ROLES)],
-        ...page({
-          title: 'Alta de colaborador',
-          breadcrumbs: [{ label: 'Colaboradores', link: '/usuarios' }],
-          module: 'Usuarios / Altas',
-        }),
+        loadComponent: () =>
+          import('./features/colaboradores/alta/alta-colaborador').then((m) => m.AltaColaboradorPage),
       },
       {
         path: 'usuarios/:id',

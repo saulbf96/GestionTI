@@ -58,7 +58,7 @@ export class NoAccessPage {
     switch (this.motivo()) {
       case '403':
         return {
-          title: 'No tienes acceso a Gestión de TI',
+          title: 'No tienes acceso a la Plataforma de Gestión y Control',
           detail:
             'Tu cuenta de red no pertenece a ningún grupo de la aplicación. Solicita acceso al área de TI.',
         };

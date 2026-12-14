@@ -1,4 +1,5 @@
 // Tokens de diseño de Gestión de TI (UNO Contact Solutions Bureau, estilo SaaS claro).
+// Paleta oficial de 1csb.mx: azul UNO #003087 y cian UNO #009CDE.
 // Fuente: CLAUDE.md, sección "Identidad visual". Los componentes usan SIEMPRE estas
 // variables (var(--gti-...)); nunca colores sueltos.
 
@@ -8,17 +9,23 @@
   --gti-surface: #ffffff;
   --gti-surface-2: #f1f5f9;
 
-  // Barra lateral oscura
-  --gti-sidebar: #0b192c;
-  --gti-sidebar-active: #1a3152;
-  --gti-sidebar-text: #a9b8cc;
-  --gti-sidebar-text-strong: #ffffff;
-  --gti-sidebar-divider: rgb(255 255 255 / 8%);
+  // Barra lateral en azul UNO
+  --gti-sidebar: #003087;
+  --gti-sidebar-text: #c9d8f0; // texto e íconos de los items
+  --gti-sidebar-section: #8fb0e0; // títulos de sección ("Operación", "Control")
+  --gti-sidebar-text-strong: #ffffff; // logo, item activo
+  --gti-sidebar-hover: rgb(255 255 255 / 8%);
+  --gti-sidebar-active: rgb(255 255 255 / 14%);
+  --gti-sidebar-indicator: #009cde; // barrita de 3 px del item activo
+  --gti-sidebar-card: rgb(255 255 255 / 8%); // tarjeta de Active Directory
+  --gti-sidebar-divider: rgb(255 255 255 / 12%);
 
   // Marca y acciones
-  --gti-primary: #003087;
+  --gti-primary: #003087; // botones principales
   --gti-primary-hover: #012169;
-  --gti-accent: #2f5fd0; // series de gráficas y foco
+  --gti-accent: #009cde; // cian UNO: acento, links, foco y series de gráficas
+  --gti-soft: #e8f4fb; // fondos suaves o seleccionados (avatares, filas activas)
+  --gti-link: #0077a8; // texto de links: cian UNO oscurecido (contraste 5:1, WCAG AA)
 
   // Texto y bordes
   --gti-text: #0f172a;

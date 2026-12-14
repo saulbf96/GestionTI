@@ -42,16 +42,27 @@ public sealed class ApiSecurityTests(GestionTIApiFactory factory) : IClassFixtur
     }
 
     [Fact]
-    public async Task Session_UsuarioSinGrupoDeLaAplicacion_Responde403YQuedaEnBitacora()
+    public async Task UsuarioSinRol_Responde403YQuedaEnBitacora()
     {
-        var client = factory.CreateClientAs(@"TEST\sinpermiso", @"TEST\Otro_Grupo");
+        var client = factory.CreateClientAs(@"TEST\sinpermiso", "OtroRol");
 
-        var response = await client.GetAsync(new Uri("/api/session", UriKind.Relative));
+        var response = await client.GetAsync(new Uri("/api/catalogos", UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         var entry = Assert.Single(factory.AccessDeniedLog.Entries, e => e.UserName == @"TEST\sinpermiso");
         Assert.Equal("GET", entry.Method);
-        Assert.Equal("/api/session", entry.Resource);
+        Assert.Equal("/api/catalogos", entry.Resource);
+    }
+
+    [Fact]
+    public async Task Session_UsuarioSinRol_RespondeSinRoles()
+    {
+        var client = factory.CreateClientAs(@"TEST\sinrol", "OtroRol");
+
+        var session = await client.GetFromJsonAsync<SessionResponse>(new Uri("/api/session", UriKind.Relative));
+
+        Assert.NotNull(session);
+        Assert.Empty(session.Roles);
     }
 
     [Fact]

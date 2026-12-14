@@ -1,37 +1,41 @@
 <div class="brand">
-  <!-- Provisional: se reemplaza por el logo oficial de UNO (pendiente en CLAUDE.md). -->
-  <span class="logo">UNO</span>
-  <span class="product">Gestión de TI</span>
+  <app-logo-uno />
 </div>
 
 <nav aria-label="Menú principal">
   @for (section of sections(); track section.title) {
-    <p class="section-title">{{ section.title }}</p>
-    <ul>
-      @for (item of section.items; track item.route) {
-        <li>
-          <a
-            [routerLink]="item.route"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-            (click)="navigated.emit()"
-          >
-            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
-            <span>{{ item.label }}</span>
-          </a>
-        </li>
-      }
-    </ul>
+    @let abierta = this.abierta(section.title, section.activa);
+    <button
+      type="button"
+      class="section-title"
+      [class.activa]="section.activa"
+      [attr.aria-expanded]="abierta"
+      [attr.aria-controls]="idSeccion(section.title)"
+      (click)="alternar(section.title, section.activa)"
+      [attr.data-testid]="'seccion-' + idSeccion(section.title)"
+    >
+      <span class="punto" aria-hidden="true"></span>
+      <span class="nombre">{{ section.title }}</span>
+      <mat-icon class="flecha" aria-hidden="true">expand_more</mat-icon>
+    </button>
+
+    <div class="submenu" [class.abierto]="abierta" [id]="idSeccion(section.title)">
+      <ul [attr.inert]="abierta ? null : ''">
+        @for (item of section.items; track item.route) {
+          <li>
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+              (click)="navigated.emit()"
+            >
+              <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+              <span>{{ item.label }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
   }
 </nav>
-
-@if (domain()) {
-  <div class="directory" title="Sesión validada con Active Directory">
-    <span class="dot" aria-hidden="true"></span>
-    <div>
-      <strong>Active Directory</strong>
-      <span class="gti-mono">{{ domain() }}</span>
-    </div>
-  </div>
-}

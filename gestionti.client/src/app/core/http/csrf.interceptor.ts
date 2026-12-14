@@ -7,7 +7,7 @@ const METODOS_SEGUROS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 /**
  * Agrega el encabezado anti-CSRF a las peticiones que modifican datos en /api.
- * Un sitio externo no puede agregarlo, así que no puede usar la sesión de Windows del usuario.
+ * Un sitio externo no puede agregarlo, así que no puede usar la sesión (cookie) del usuario.
  */
 export const csrfInterceptor: HttpInterceptorFn = (req, next) => {
   if (METODOS_SEGUROS.has(req.method) || !req.url.startsWith('/api/')) {

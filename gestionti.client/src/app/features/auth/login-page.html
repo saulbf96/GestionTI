@@ -1,0 +1,80 @@
+<div class="auth">
+  <app-auth-panel />
+
+  <main class="lado-form">
+    <div class="contenedor">
+      <!-- En celular el logo va arriba del formulario -->
+      <div class="logo-movil"><app-logo-uno [ancho]="140" /></div>
+
+      <h1>Iniciar sesión</h1>
+      <p class="subtitulo">Ingresa con tu usuario y contraseña.</p>
+
+      @if (motivo() === 'expirada' && !error()) {
+        <div class="aviso info" role="status" data-testid="aviso-sesion-expirada">
+          <mat-icon aria-hidden="true">schedule</mat-icon>
+          <span>Tu sesión terminó. Vuelve a iniciar sesión para continuar.</span>
+        </div>
+      }
+
+      @if (error(); as e) {
+        <div class="aviso error" role="alert" data-testid="error-login">
+          <mat-icon aria-hidden="true">error</mat-icon>
+          <span>{{ e }}</span>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+        <mat-form-field appearance="outline">
+          <mat-label>Usuario</mat-label>
+          <input
+            matInput
+            formControlName="usuario"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            maxlength="100"
+            required
+            data-testid="campo-usuario"
+          />
+          <mat-icon matPrefix aria-hidden="true">person</mat-icon>
+          <mat-error>Captura tu usuario.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Contraseña</mat-label>
+          <input
+            matInput
+            [type]="verContrasena() ? 'text' : 'password'"
+            formControlName="contrasena"
+            autocomplete="current-password"
+            maxlength="256"
+            required
+            data-testid="campo-contrasena"
+          />
+          <mat-icon matPrefix aria-hidden="true">lock</mat-icon>
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="verContrasena.set(!verContrasena())"
+            [attr.aria-label]="verContrasena() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            [attr.aria-pressed]="verContrasena()"
+            data-testid="btn-ver-contrasena"
+          >
+            <mat-icon>{{ verContrasena() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error>Captura tu contraseña.</mat-error>
+        </mat-form-field>
+
+        <button mat-flat-button type="submit" class="btn-principal" [disabled]="entrando()" data-testid="btn-iniciar-sesion">
+          @if (entrando()) {
+            <mat-spinner diameter="18" aria-hidden="true" />
+            Entrando…
+          } @else {
+            Iniciar sesión
+          }
+        </button>
+      </form>
+    </div>
+  </main>
+</div>

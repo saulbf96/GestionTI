@@ -2,11 +2,13 @@ using GestionTI.Application.Auditoria;
 using GestionTI.Application.Catalogos;
 using GestionTI.Application.Colaboradores;
 using GestionTI.Application.Security;
+using GestionTI.Application.Seguridad;
 using GestionTI.Infrastructure.Auditoria;
 using GestionTI.Infrastructure.Catalogos;
 using GestionTI.Infrastructure.Colaboradores;
 using GestionTI.Infrastructure.Persistence;
 using GestionTI.Infrastructure.Security;
+using GestionTI.Infrastructure.Seguridad;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -48,6 +50,8 @@ public static class DependencyInjection
         services.AddScoped<ICatalogoRepository, CatalogoRepository>();
         services.AddScoped<IColaboradorRepository, ColaboradorRepository>();
         services.AddScoped<IAuditoriaRepository, AuditoriaRepository>();
+        services.AddScoped<ISeguridadRepository, SeguridadRepository>();
+        services.AddSingleton<IHasherContrasenas, HasherPbkdf2>();
 
         return services;
     }
