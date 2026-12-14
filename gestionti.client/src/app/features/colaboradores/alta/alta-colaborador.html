@@ -1,0 +1,306 @@
+<app-page-header
+  title="Alta de colaborador"
+  subtitle="El alta queda registrada en el historial con tu usuario."
+  [breadcrumbs]="breadcrumbs"
+/>
+
+<!-- Pasos del alta -->
+<ol class="pasos" aria-label="Pasos del alta">
+  <li class="paso" [class.actual]="pantalla() === 'captura'" [class.hecho]="pantalla() === 'guardado'" aria-current="step">
+    <span class="numero" aria-hidden="true">
+      @if (pantalla() === 'guardado') { <mat-icon>check</mat-icon> } @else { 1 }
+    </span>
+    <span class="texto"><strong>Datos</strong><small>{{ pantalla() === 'guardado' ? 'Registrado' : 'En captura' }}</small></span>
+  </li>
+  <li class="paso deshabilitado">
+    <span class="numero" aria-hidden="true">2</span>
+    <span class="texto"><strong>Cuenta de red</strong><small>Active Directory · próximamente</small></span>
+  </li>
+  <li class="paso deshabilitado">
+    <span class="numero" aria-hidden="true">3</span>
+    <span class="texto"><strong>Equipo</strong><small>Opcional · próximamente</small></span>
+  </li>
+  <li class="paso deshabilitado">
+    <span class="numero" aria-hidden="true">4</span>
+    <span class="texto"><strong>Responsiva</strong><small>PDF y firma · próximamente</small></span>
+  </li>
+</ol>
+
+@if (pantalla() === 'guardado' && creado(); as c) {
+  <!-- Alta registrada -->
+  <section class="tarjeta exito" role="status" data-testid="alta-exitosa">
+    <mat-icon class="icono-exito" aria-hidden="true">check_circle</mat-icon>
+    <div class="exito-texto">
+      <h2>Alta registrada</h2>
+      <p>
+        <strong>{{ nombreCompleto(c) }}</strong> (No. de empleado <span class="gti-mono">{{ c.noEmpleado }}</span>)
+        quedó como <strong>Pendiente</strong>. La cuenta de red se creará en el paso 2 cuando se conecte Active
+        Directory.
+      </p>
+    </div>
+    <div class="exito-acciones">
+      <button mat-stroked-button type="button" (click)="registrarOtro()" data-testid="btn-registrar-otro">
+        Registrar otro
+      </button>
+      <a mat-flat-button routerLink="/usuarios" data-testid="btn-ir-colaboradores">Ir a Colaboradores</a>
+    </div>
+  </section>
+} @else {
+  <form class="rejilla" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <div class="principal">
+      <!-- Resumen de errores -->
+      @if (camposConError().length > 0 || erroresGenerales().length > 0) {
+        <div class="alerta" role="alert" tabindex="-1" #resumenErrores data-testid="resumen-errores">
+          <mat-icon aria-hidden="true">warning</mat-icon>
+          <div>
+            @if (camposConError().length > 0) {
+              <strong>
+                Corrige {{ camposConError().length }} {{ camposConError().length === 1 ? 'campo' : 'campos' }} para
+                continuar
+              </strong>
+              <p>
+                @for (c of camposConError(); track c.nombre; let ultimo = $last) {
+                  <button type="button" class="enlace-campo" (click)="irAlCampo(c.nombre)">{{ c.etiqueta }}</button
+                  >{{ ultimo ? '.' : ', ' }}
+                }
+              </p>
+            }
+            @for (e of erroresGenerales(); track e) {
+              <p>{{ e }}</p>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Datos personales -->
+      <section class="tarjeta" aria-labelledby="titulo-datos">
+        <h2 id="titulo-datos">Datos personales</h2>
+        <div class="campos">
+          <mat-form-field appearance="outline" data-campo="noEmpleado">
+            <mat-label>No. de empleado</mat-label>
+            <input
+              matInput
+              formControlName="noEmpleado"
+              class="gti-mono"
+              maxlength="20"
+              autocomplete="off"
+              inputmode="text"
+              required
+              data-testid="campo-no-empleado"
+            />
+            @if (form.controls.noEmpleado.pending) {
+              <mat-spinner matSuffix diameter="18" aria-label="Revisando No. de empleado" />
+            }
+            <mat-error data-testid="error-no-empleado">{{ mensaje('noEmpleado') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" data-campo="nombres">
+            <mat-label>Nombre(s)</mat-label>
+            <input matInput formControlName="nombres" maxlength="100" autocomplete="off" required data-testid="campo-nombres" />
+            <mat-error data-testid="error-nombres">{{ mensaje('nombres') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" data-campo="apellidoPaterno">
+            <mat-label>Apellido paterno</mat-label>
+            <input
+              matInput
+              formControlName="apellidoPaterno"
+              maxlength="100"
+              autocomplete="off"
+              required
+              data-testid="campo-apellido-paterno"
+            />
+            <mat-error data-testid="error-apellido-paterno">{{ mensaje('apellidoPaterno') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" data-campo="apellidoMaterno">
+            <mat-label>Apellido materno</mat-label>
+            <input
+              matInput
+              formControlName="apellidoMaterno"
+              maxlength="100"
+              autocomplete="off"
+              data-testid="campo-apellido-materno"
+            />
+            <mat-error>{{ mensaje('apellidoMaterno') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" data-campo="correo">
+            <mat-label>Correo corporativo</mat-label>
+            <input
+              matInput
+              type="email"
+              formControlName="correo"
+              maxlength="254"
+              autocomplete="off"
+              inputmode="email"
+              data-testid="campo-correo"
+            />
+            @if (form.controls.correo.pending) {
+              <mat-spinner matSuffix diameter="18" aria-label="Revisando correo" />
+            }
+            <mat-hint>Opcional. Se confirma al crear la cuenta de red.</mat-hint>
+            <mat-error data-testid="error-correo">{{ mensaje('correo') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" data-campo="fechaIngreso">
+            <mat-label>Fecha de ingreso</mat-label>
+            <input
+              matInput
+              type="date"
+              formControlName="fechaIngreso"
+              class="gti-mono"
+              [min]="fechaMinima"
+              [max]="fechaMaxima"
+              required
+              data-testid="campo-fecha-ingreso"
+            />
+            <mat-error data-testid="error-fecha-ingreso">{{ mensaje('fechaIngreso') }}</mat-error>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <!-- Puesto y ubicación -->
+      <section class="tarjeta" aria-labelledby="titulo-puesto">
+        <h2 id="titulo-puesto">Puesto y ubicación</h2>
+        <div class="campos">
+          <mat-form-field appearance="outline" data-campo="idArea">
+            <mat-label>Área</mat-label>
+            <mat-select formControlName="idArea" required data-testid="campo-area">
+              @for (a of areas(); track a.id) {
+                <mat-option [value]="a.id">{{ a.nombre }}</mat-option>
+              }
+            </mat-select>
+            <mat-error data-testid="error-area">{{ mensaje('idArea') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" data-campo="idCampana">
+            <mat-label>Campaña</mat-label>
+            <mat-select formControlName="idCampana" placeholder="Selecciona una campaña" required data-testid="campo-campana">
+              @for (c of campanas(); track c.id) {
+                <mat-option [value]="c.id">{{ c.nombre }}</mat-option>
+              }
+            </mat-select>
+            <mat-error data-testid="error-campana">{{ mensaje('idCampana') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" data-campo="idPuesto">
+            <mat-label>Puesto</mat-label>
+            <mat-select formControlName="idPuesto" required data-testid="campo-puesto">
+              @for (p of puestos(); track p.id) {
+                <mat-option [value]="p.id">{{ p.nombre }}</mat-option>
+              }
+            </mat-select>
+            <mat-error data-testid="error-puesto">{{ mensaje('idPuesto') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" data-campo="jefe">
+            <mat-label>Jefe directo</mat-label>
+            <input
+              matInput
+              formControlName="jefe"
+              [matAutocomplete]="autoJefe"
+              placeholder="Escribe nombre o No. de empleado"
+              autocomplete="off"
+              data-testid="campo-jefe"
+            />
+            <mat-icon matSuffix aria-hidden="true">search</mat-icon>
+            <mat-autocomplete #autoJefe="matAutocomplete" [displayWith]="mostrarJefe" (optionSelected)="jefeElegido($event)">
+              @for (j of jefes(); track j.id) {
+                <mat-option [value]="j" data-testid="opcion-jefe">
+                  {{ nombreCompleto(j) }} <span class="gti-mono secundario">· {{ j.noEmpleado }}</span>
+                </mat-option>
+              }
+            </mat-autocomplete>
+            <mat-hint>Opcional.</mat-hint>
+            <mat-error data-testid="error-jefe">{{ mensaje('jefe') }}</mat-error>
+          </mat-form-field>
+        </div>
+
+        <fieldset class="tipo-usuario" data-campo="idTipoUsuario">
+          <legend>Tipo de usuario <span class="obligatorio" aria-hidden="true">*</span></legend>
+          <mat-radio-group formControlName="idTipoUsuario" class="opciones" aria-label="Tipo de usuario" data-testid="campo-tipo-usuario">
+            @for (t of tiposUsuario(); track t.id) {
+              <mat-radio-button [value]="t.id" class="opcion" [attr.data-testid]="'tipo-' + t.clave.toLowerCase()">
+                {{ t.nombre }}
+              </mat-radio-button>
+            }
+          </mat-radio-group>
+          @if (form.controls.idTipoUsuario.touched && form.controls.idTipoUsuario.invalid) {
+            <p class="error-texto" data-testid="error-tipo-usuario">{{ mensaje('idTipoUsuario') }}</p>
+          }
+        </fieldset>
+      </section>
+
+      <!-- Acciones -->
+      <div class="tarjeta acciones">
+        <a mat-button routerLink="/usuarios" data-testid="btn-cancelar">Cancelar</a>
+        <button mat-flat-button type="submit" [disabled]="guardando()" data-testid="btn-guardar-alta">
+          @if (guardando()) {
+            <mat-spinner diameter="18" class="spinner-boton" aria-hidden="true" />
+            Guardando…
+          } @else {
+            Guardar alta
+          }
+        </button>
+      </div>
+    </div>
+
+    <!-- Columna derecha: vista previa y validaciones -->
+    <aside class="lateral">
+      <section class="tarjeta" aria-labelledby="titulo-vista">
+        <h2 id="titulo-vista">Vista previa de la cuenta</h2>
+        <dl class="vista">
+          <div>
+            <dt>Usuario</dt>
+            <dd>
+              @if (usuario()) {
+                <span class="gti-mono" data-testid="usuario-sugerido">{{ usuario() }}</span>
+                <span class="chip">Sugerido</span>
+              } @else {
+                <span class="tenue">Captura nombre y apellido</span>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>UPN</dt>
+            <dd class="tenue">Se asigna al crear la cuenta</dd>
+          </div>
+          <div>
+            <dt>Unidad</dt>
+            <dd [class.tenue]="!campanaSeleccionada()">{{ campanaSeleccionada() ?? 'Pendiente de campaña' }}</dd>
+          </div>
+          <div>
+            <dt>Grupos</dt>
+            <dd class="tenue">Se definen en el paso 2</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="tarjeta" aria-labelledby="titulo-validaciones">
+        <div class="titulo-con-chip">
+          <h2 id="titulo-validaciones">Validaciones</h2>
+          @if (pendientes() > 0) {
+            <span class="chip chip-error" data-testid="validaciones-pendientes">{{ pendientes() }} pendientes</span>
+          }
+        </div>
+        <ul class="validaciones">
+          @for (v of validaciones(); track v.id) {
+            <li [attr.data-estado]="v.estado" [attr.data-testid]="'validacion-' + v.id">
+              @switch (v.estado) {
+                @case ('ok') { <mat-icon aria-label="Correcto">check</mat-icon> }
+                @case ('error') { <mat-icon aria-label="Con error">close</mat-icon> }
+                @case ('revisando') { <mat-spinner diameter="16" aria-label="Revisando" /> }
+                @default { <mat-icon aria-label="Pendiente">radio_button_unchecked</mat-icon> }
+              }
+              <span>{{ v.texto }}</span>
+              @if (v.estado === 'paso2') {
+                <small>Paso 2</small>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    </aside>
+  </form>
+}

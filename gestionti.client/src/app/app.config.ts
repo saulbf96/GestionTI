@@ -14,6 +14,7 @@ import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angula
 import { routes } from './app.routes';
 import { AppTitleStrategy } from './core/app-title-strategy';
 import { csrfInterceptor } from './core/http/csrf.interceptor';
+import { sesionExpiradaInterceptor } from './core/http/sesion-expirada.interceptor';
 import { PaginatorIntlEs } from './core/paginator-intl';
 
 // Fechas, números y moneda con formato de México (24/11/2026, 1,850).
@@ -26,7 +27,8 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding()),
     // csrfInterceptor: encabezado anti-CSRF que la API exige en los cambios.
-    provideHttpClient(withInterceptors([csrfInterceptor]), withInterceptorsFromDi()),
+    // sesionExpiradaInterceptor: si la sesión vence, manda al inicio de sesión.
+    provideHttpClient(withInterceptors([csrfInterceptor, sesionExpiradaInterceptor]), withInterceptorsFromDi()),
     { provide: LOCALE_ID, useValue: 'es-MX' },
     { provide: TitleStrategy, useClass: AppTitleStrategy },
     { provide: MatPaginatorIntl, useClass: PaginatorIntlEs },

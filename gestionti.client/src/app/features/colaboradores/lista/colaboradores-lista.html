@@ -1,6 +1,6 @@
-<app-page-header title="Colaboradores" [subtitle]="subtitulo()" [breadcrumbs]="[]">
+<app-page-header title="Colaboradores" [subtitle]="subtitulo()">
   @if (puedeDarDeAlta()) {
-    <a mat-flat-button routerLink="/usuarios/nuevo" data-testid="btn-alta-colaborador">
+    <a mat-flat-button class="btn-alta" routerLink="/usuarios/nuevo" data-testid="btn-alta-colaborador">
       <mat-icon>add</mat-icon>
       Alta de colaborador
     </a>
@@ -120,12 +120,12 @@
           <tbody>
             @for (c of p.items; track c.id) {
               <tr data-testid="fila-colaborador" [attr.data-no-empleado]="c.noEmpleado">
-                <td>
+                <td data-label="No. empleado" class="celda-no">
                   <a class="gti-mono enlace" [routerLink]="['/usuarios', c.id]" [attr.aria-label]="'Ver ficha de ' + nombreCompleto(c)">
                     {{ c.noEmpleado }}
                   </a>
                 </td>
-                <td>
+                <td class="celda-persona">
                   <div class="persona">
                     <span class="avatar" aria-hidden="true">{{ iniciales(c) }}</span>
                     <div>
@@ -136,16 +136,16 @@
                     </div>
                   </div>
                 </td>
-                <td>{{ c.puesto }}</td>
-                <td>{{ c.area }}</td>
-                <td>{{ c.campana }}</td>
-                <td class="gti-mono">{{ c.usuarioAD ?? '—' }}</td>
-                <td>
+                <td data-label="Puesto">{{ c.puesto }}</td>
+                <td data-label="Área">{{ c.area }}</td>
+                <td data-label="Campaña">{{ c.campana }}</td>
+                <td data-label="Usuario de red" class="gti-mono">{{ c.usuarioAD ?? '—' }}</td>
+                <td data-label="Estatus" class="celda-estatus">
                   <span class="estatus" [attr.data-estatus]="c.estatus">
                     <span class="punto" aria-hidden="true"></span>{{ estatusLabel[c.estatus] }}
                   </span>
                 </td>
-                <td class="gti-mono">{{ fechaCorta(c.fechaIngreso) }}</td>
+                <td data-label="Ingreso" class="gti-mono">{{ fechaCorta(c.fechaIngreso) }}</td>
               </tr>
             }
           </tbody>

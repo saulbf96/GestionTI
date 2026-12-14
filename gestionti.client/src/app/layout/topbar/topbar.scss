@@ -60,6 +60,40 @@
   display: flex;
   gap: 10px;
   align-items: center;
+  min-height: 44px;
+  padding: 4px 8px 4px 4px;
+  border: 0;
+  border-radius: var(--gti-radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--gti-surface-2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--gti-accent);
+  }
+
+  .flecha {
+    color: var(--gti-text-3);
+  }
+}
+
+.menu-encabezado {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px 12px;
+  border-bottom: 1px solid var(--gti-border);
+  margin-bottom: 4px;
+
+  span {
+    color: var(--gti-text-3);
+    font-size: 12px;
+  }
 }
 
 .avatar {
@@ -91,7 +125,8 @@
 
 @media (width < 720px) {
   .search kbd,
-  .user-text {
+  .user-text,
+  .user .flecha {
     display: none;
   }
 }

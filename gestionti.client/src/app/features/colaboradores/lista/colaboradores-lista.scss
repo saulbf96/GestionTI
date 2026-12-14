@@ -1,14 +1,59 @@
+// Tablet y escritorio: la pantalla ocupa el alto visible; la tabla tiene su propio
+// scroll con encabezados fijos y el paginado siempre a la vista.
+// Celular (o pantallas muy bajitas): la página fluye normal y cada fila es una tarjeta.
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (width >= 600px) and (height >= 560px) {
+  :host {
+    // 64 px = relleno superior + inferior del contenido (32 + 32).
+    height: calc(100dvh - var(--gti-topbar-height) - 64px);
+    min-height: 480px;
+  }
+
+  .tarjeta {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+}
+
+@media (width < 720px) and (height >= 560px) {
+  :host {
+    // En pantallas chicas el relleno es 20 + 20.
+    height: calc(100dvh - var(--gti-topbar-height) - 40px);
+  }
 }
 
 /* Pestañas */
 .pestanas {
   display: flex;
+  flex: none;
   gap: 4px;
   margin-bottom: 20px;
   border-bottom: 1px solid var(--gti-border);
-  overflow-x: auto;
+  // En celular las pestañas se deslizan de lado, sin mostrar barra de scroll.
+  overflow: auto hidden;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .pestana {
@@ -52,6 +97,7 @@
 /* Filtros */
 .filtros {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
@@ -125,7 +171,7 @@ tbody tr {
 }
 
 .enlace {
-  color: var(--gti-primary);
+  color: var(--gti-link);
   font-weight: 600;
   text-decoration: none;
 
@@ -158,7 +204,7 @@ tbody tr {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #e8eefc;
+  background: var(--gti-soft);
   color: var(--gti-primary);
   font-size: 12px;
   font-weight: 700;
@@ -223,5 +269,103 @@ tbody tr {
 }
 
 mat-paginator {
+  flex: none;
   border-top: 1px solid var(--gti-border);
+}
+
+/* ---- Celular: filtros a lo ancho y cada colaborador como tarjeta ---- */
+@media (width < 600px) {
+  .btn-alta {
+    width: 100%;
+  }
+
+  .filtros {
+    .buscar {
+      flex-basis: 100%;
+      max-width: none;
+    }
+
+    .filtro {
+      flex: 1 1 140px;
+      width: auto;
+    }
+  }
+
+  .tarjeta {
+    overflow: visible;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .estado {
+    background: var(--gti-surface);
+    border-radius: var(--gti-radius-card);
+    box-shadow: var(--gti-shadow-card);
+  }
+
+  table,
+  tbody,
+  tr,
+  td {
+    display: block;
+  }
+
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 16px;
+    margin-bottom: 12px;
+    padding: 16px;
+    background: var(--gti-surface);
+    border-radius: var(--gti-radius-card);
+    box-shadow: var(--gti-shadow-card);
+
+    &:hover {
+      background: var(--gti-surface);
+    }
+  }
+
+  td {
+    padding: 0;
+    border: 0;
+    white-space: normal;
+
+    // Etiqueta del dato arriba del valor (Puesto, Área, ...).
+    &[data-label]::before {
+      display: block;
+      color: var(--gti-text-3);
+      font-family: var(--gti-font-sans);
+      font-size: 12px;
+      content: attr(data-label);
+    }
+  }
+
+  // Nombre arriba a todo lo ancho; No. de empleado y estatus en la primera fila.
+  .celda-persona {
+    grid-column: 1 / -1;
+    order: -2;
+  }
+
+  .celda-no,
+  .celda-estatus {
+    order: -1;
+  }
+
+  .enlace {
+    display: inline-block;
+    min-height: 24px;
+  }
+
+  mat-paginator {
+    border-top: 0;
+    background: transparent;
+  }
 }

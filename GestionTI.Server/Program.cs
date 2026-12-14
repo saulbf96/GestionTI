@@ -5,8 +5,6 @@ using GestionTI.Infrastructure;
 using GestionTI.Server.Auditoria;
 using GestionTI.Server.Errors;
 using GestionTI.Server.Security;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 
@@ -24,12 +22,12 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IContextoUsuario, ContextoUsuarioHttp>();
 
-// Autenticación de Windows (Kerberos/NTLM). En IIS se usa la autenticación de Windows del propio IIS.
-builder.Services.AddAuthentication(NegotiateDefaults.AuthenticationScheme).AddNegotiate();
+// Inicio de sesión con cuentas propias del sistema (dbo.UsuariosSistema) y cookie segura.
+// Active Directory NO se usa para entrar; solo para automatizar cuentas de colaboradores.
+builder.Services.AddSesionCookie();
+builder.Services.AddLimiteInicioSesion();
 
-// Roles a partir de grupos de Active Directory y políticas según la matriz de permisos.
-builder.Services.Configure<SecurityOptions>(builder.Configuration.GetSection(SecurityOptions.SectionName));
-builder.Services.AddTransient<IClaimsTransformation, AdGroupRoleClaimsTransformation>();
+// Políticas según la matriz de permisos (el rol viene de la cuenta del sistema).
 builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, AccessDeniedAuditHandler>();
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy(AppPolicies.Read, p => p.RequireRole(AppRoles.Admin, AppRoles.Technician, AppRoles.ReadOnly))
@@ -82,6 +80,7 @@ app.UseDefaultFiles();
 app.MapStaticAssets();
 
 app.UseAuthentication();
+app.UseRateLimiter();
 
 // CSRF: los cambios a /api deben traer el encabezado X-GestionTI-Csrf (después de
 // autenticar, para que el rechazo quede auditado con el usuario).

@@ -3,6 +3,7 @@ using GestionTI.Application.Catalogos;
 using GestionTI.Application.Colaboradores;
 using GestionTI.Server.Security;
 using GestionTI.Application.Security;
+using GestionTI.Application.Seguridad;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -13,15 +14,16 @@ using Microsoft.Extensions.DependencyInjection;
 namespace GestionTI.Integration.Tests.Infrastructure;
 
 /// <summary>
-/// Levanta la API en memoria con autenticación simulada y grupos de AD de prueba.
+/// Levanta la API en memoria con autenticación simulada (usuario y rol por encabezados).
 /// Por defecto los catálogos son falsos (en memoria); <see cref="BaseDatosApiFactory"/>
 /// usa la base de datos real.
 /// </summary>
 public class GestionTIApiFactory : WebApplicationFactory<Program>
 {
-    public const string AdminGroup = @"TEST\GG_GestionTI_Admin";
-    public const string TechnicianGroup = @"TEST\GG_GestionTI_Tecnico";
-    public const string ReadOnlyGroup = @"TEST\GG_GestionTI_Consulta";
+    // El rol viaja tal cual en el encabezado de prueba (ya no hay grupos de AD).
+    public const string AdminGroup = AppRoles.Admin;
+    public const string TechnicianGroup = AppRoles.Technician;
+    public const string ReadOnlyGroup = AppRoles.ReadOnly;
 
     public RecordingAccessDeniedLog AccessDeniedLog { get; } = new();
 
@@ -31,6 +33,9 @@ public class GestionTIApiFactory : WebApplicationFactory<Program>
 
     /// <summary>Peticiones auditadas (en ambos modos, para poder verificarlas sin leer la tabla).</summary>
     public RecordingAuditoriaRepository Auditoria { get; } = new();
+
+    /// <summary>Cuentas del sistema en memoria (inicio de sesión).</summary>
+    public FakeSeguridadRepository Seguridad { get; } = new();
 
     /// <summary>Cadena de conexión real; null = usar repositorios falsos.</summary>
     protected virtual string? ConnectionString => null;
@@ -61,9 +66,7 @@ public class GestionTIApiFactory : WebApplicationFactory<Program>
 
         builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["Security:Groups:Admin:0"] = AdminGroup,
-            ["Security:Groups:Technician:0"] = TechnicianGroup,
-            ["Security:Groups:ReadOnly:0"] = ReadOnlyGroup,
+            ["Seguridad:IntentosLoginPorMinuto"] = "1000",
             ["ConnectionStrings:GestionTI"] = ConnectionString,
         }));
 
@@ -76,7 +79,6 @@ public class GestionTIApiFactory : WebApplicationFactory<Program>
                     options.DefaultChallengeScheme = TestAuthHandler.SchemeName;
                 })
                 .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
-            services.AddSingleton<IAuthenticationSchemeProvider, TestAuthenticationSchemeProvider>();
 
             services.AddSingleton<IAccessDeniedLog>(AccessDeniedLog);
 
@@ -85,6 +87,7 @@ public class GestionTIApiFactory : WebApplicationFactory<Program>
                 services.AddSingleton<ICatalogoRepository>(Catalogos);
                 services.AddSingleton<IColaboradorRepository>(Colaboradores);
                 services.AddSingleton<IAuditoriaRepository>(Auditoria);
+                services.AddSingleton<ISeguridadRepository>(Seguridad);
             }
         });
     }

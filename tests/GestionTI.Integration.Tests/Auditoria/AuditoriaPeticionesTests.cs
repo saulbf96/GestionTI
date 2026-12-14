@@ -50,6 +50,7 @@ public sealed class AuditoriaPeticionesTests(GestionTIApiFactory factory) : ICla
         Assert.Equal(ResultadoAuditoria.Denegado, r.Resultado);
     }
 
+
     [Fact]
     public async Task Rechazo_QuedaAuditadoConElMensaje()
     {
@@ -62,6 +63,8 @@ public sealed class AuditoriaPeticionesTests(GestionTIApiFactory factory) : ICla
         Assert.Equal(ResultadoAuditoria.Rechazado, r.Resultado);
         Assert.Equal("El colaborador no existe.", r.Mensaje);
     }
+
+   
 
     [Fact]
     public async Task AppAndroid_SeAuditaConCanalApp()

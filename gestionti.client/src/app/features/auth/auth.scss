@@ -1,0 +1,152 @@
+// Estilos compartidos por Inicio de sesión y Cambio de contraseña.
+.auth {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--gti-canvas);
+
+  @media (width >= 960px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.lado-form {
+  display: grid;
+  place-items: center;
+  padding: 40px 20px;
+}
+
+.contenedor {
+  width: 100%;
+  max-width: 420px;
+}
+
+// En celular: franja azul con el logo arriba del formulario.
+.logo-movil {
+  display: none;
+
+  @media (width < 960px) {
+    display: grid;
+    place-items: center;
+    margin: -40px -20px 32px;
+    padding: 32px 20px;
+    background: var(--gti-sidebar);
+    border-radius: 0 0 24px 24px;
+  }
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.subtitulo {
+  margin: 0 0 24px;
+  color: var(--gti-text-2);
+}
+
+form {
+  display: grid;
+  gap: 4px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+mat-form-field mat-icon[matPrefix] {
+  margin: 0 4px 0 12px;
+  color: var(--gti-text-3);
+}
+
+.btn-principal {
+  width: 100%;
+  height: 48px;
+  margin-top: 8px;
+  font-size: 15px;
+
+  mat-spinner {
+    display: inline-block;
+    margin-right: 8px;
+    vertical-align: middle;
+    --mat-progress-spinner-active-indicator-color: #fff;
+  }
+}
+
+.aviso {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border-radius: var(--gti-radius-field);
+  font-size: 14px;
+  line-height: 1.45;
+
+  mat-icon {
+    flex: none;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  &.error {
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #991b1b;
+
+    mat-icon {
+      color: var(--gti-danger);
+    }
+  }
+
+  &.info {
+    border: 1px solid #bae6fd;
+    background: var(--gti-soft);
+    color: var(--gti-primary);
+  }
+}
+
+/* Cambio de contraseña: requisitos en vivo */
+.requisitos {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+
+  li {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    color: var(--gti-text-3);
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+
+    &.cumple {
+      color: var(--gti-success);
+    }
+  }
+}
+
+.secundaria {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}
+
+// Texto solo para lectores de pantalla (no se ve, pero se lee en voz alta).
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

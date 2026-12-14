@@ -15,10 +15,26 @@
   <mat-icon>notifications</mat-icon>
 </button>
 
-<div class="user">
+<button type="button" class="user" [matMenuTriggerFor]="menuUsuario" aria-label="Menú de usuario" data-testid="btn-menu-usuario">
   <span class="avatar" aria-hidden="true">{{ initials() }}</span>
-  <div class="user-text">
-    <strong>{{ accountName() }}</strong>
+  <span class="user-text">
+    <strong>{{ displayName() }}</strong>
     <span>{{ roleLabel() }}</span>
+  </span>
+  <mat-icon class="flecha" aria-hidden="true">expand_more</mat-icon>
+</button>
+
+<mat-menu #menuUsuario="matMenu" xPosition="before">
+  <div class="menu-encabezado" role="presentation">
+    <strong>{{ displayName() }}</strong>
+    <span class="gti-mono">{{ accountName() }}</span>
   </div>
-</div>
+  <a mat-menu-item routerLink="/cambiar-contrasena" [queryParams]="{ volver: router.url }" data-testid="menu-cambiar-contrasena">
+    <mat-icon>key</mat-icon>
+    <span>Cambiar contraseña</span>
+  </a>
+  <button mat-menu-item type="button" (click)="cerrarSesion()" data-testid="menu-cerrar-sesion">
+    <mat-icon>logout</mat-icon>
+    <span>Cerrar sesión</span>
+  </button>
+</mat-menu>

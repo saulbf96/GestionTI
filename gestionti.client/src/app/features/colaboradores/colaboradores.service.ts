@@ -1,7 +1,15 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ColaboradorResumen, ConteoColaboradores, FiltroColaboradores, Pagina } from './colaboradores.models';
+import {
+  AltaColaborador,
+  ColaboradorFicha,
+  ColaboradorResumen,
+  ConteoColaboradores,
+  FiltroColaboradores,
+  Pagina,
+  ValidacionCampo,
+} from './colaboradores.models';
 
 /** Llamadas a /api/colaboradores. */
 @Injectable({ providedIn: 'root' })
@@ -19,6 +27,36 @@ export class ColaboradoresService {
   /** Totales por estatus para las pestañas (mismos filtros, sin estatus). */
   contar(filtro: FiltroColaboradores): Observable<ConteoColaboradores> {
     return this.http.get<ConteoColaboradores>('/api/colaboradores/conteos', { params: this.params(filtro) });
+  }
+
+  /** Búsqueda corta para autocompletar (p. ej. jefe directo). */
+  buscar(texto: string, tamano = 8): Observable<Pagina<ColaboradorResumen>> {
+    return this.http.get<Pagina<ColaboradorResumen>>('/api/colaboradores', {
+      params: new HttpParams().set('buscar', texto).set('tamanoPagina', tamano),
+    });
+  }
+
+  obtener(id: number): Observable<ColaboradorFicha> {
+    return this.http.get<ColaboradorFicha>(`/api/colaboradores/${id}`);
+  }
+
+  /** Revisa No. de empleado y/o correo mientras se captura. */
+  validar(datos: { noEmpleado?: string; correo?: string; id?: number }): Observable<ValidacionCampo[]> {
+    let params = new HttpParams();
+    if (datos.noEmpleado) {
+      params = params.set('noEmpleado', datos.noEmpleado);
+    }
+    if (datos.correo) {
+      params = params.set('correo', datos.correo);
+    }
+    if (datos.id) {
+      params = params.set('id', datos.id);
+    }
+    return this.http.get<ValidacionCampo[]>('/api/colaboradores/validar', { params });
+  }
+
+  crear(alta: AltaColaborador): Observable<ColaboradorFicha> {
+    return this.http.post<ColaboradorFicha>('/api/colaboradores', alta);
   }
 
   private params(filtro: FiltroColaboradores): HttpParams {

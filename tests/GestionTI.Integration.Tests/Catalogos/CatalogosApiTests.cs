@@ -6,7 +6,9 @@ using GestionTI.Server.Contracts;
 
 namespace GestionTI.Integration.Tests.Catalogos;
 
-/// <summary>Seguridad y rutas de /api/catalogos (con catálogos falsos, sin base de datos).</summary>
+/// <summary>Seguridad y rutas de /api/catalogos (con catálogos falsos, sin base de datos
+/// pruebas,de seguridad de la api
+/// .</summary>
 public sealed class CatalogosApiTests(GestionTIApiFactory factory) : IClassFixture<GestionTIApiFactory>
 {
     private HttpClient Consulta() => factory.CreateClientAs(@"TEST\rsalinas", GestionTIApiFactory.ReadOnlyGroup);
@@ -63,6 +65,8 @@ public sealed class CatalogosApiTests(GestionTIApiFactory factory) : IClassFixtu
 
         Assert.Contains((TipoCatalogo.Puestos, true), factory.Catalogos.Llamadas);
     }
+
+
 
     [Theory]
     [InlineData("/api/catalogos/noexiste")]

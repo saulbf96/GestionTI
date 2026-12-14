@@ -7,8 +7,8 @@ using Microsoft.Extensions.Options;
 namespace GestionTI.Integration.Tests.Infrastructure;
 
 /// <summary>
-/// Sustituye la autenticación de Windows en las pruebas.
-/// El usuario y sus grupos de AD se indican con encabezados.
+/// Sustituye la cookie de sesión en las pruebas.
+/// El usuario y sus roles (Admin, Technician, ReadOnly) se indican con encabezados.
 /// </summary>
 public sealed class TestAuthHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options,

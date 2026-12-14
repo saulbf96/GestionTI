@@ -31,6 +31,9 @@ html {
       on-primary: #ffffff,
       primary-container: #dbe1ff,
       on-primary-container: #012169,
+      // Fondos suaves o seleccionados (opción elegida en combos, chips): #E8F4FB.
+      secondary-container: #e8f4fb,
+      on-secondary-container: #003087,
       error: #dc2626,
       background: #f8fafc,
       on-background: #0f172a,
@@ -65,6 +68,8 @@ html {
   @include mat.form-field-overrides(
     (
       outlined-container-shape: 8px,
+      // Foco en cian UNO.
+      outlined-focus-outline-color: #009cde,
     )
   );
   @include mat.card-overrides(
@@ -75,7 +80,7 @@ html {
   );
   @include mat.sidenav-overrides(
     (
-      container-background-color: #0b192c,
+      container-background-color: #003087,
       container-shape: 0,
       container-divider-color: transparent,
       content-background-color: #f8fafc,
