@@ -1,11 +1,14 @@
 using GestionTI.Application;
+using GestionTI.Application.Auditoria;
 using GestionTI.Application.Security;
 using GestionTI.Infrastructure;
+using GestionTI.Server.Auditoria;
 using GestionTI.Server.Errors;
 using GestionTI.Server.Security;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +19,10 @@ builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddSingleton(TimeProvider.System);
+
+// Quién hace cada petición: lo usan la auditoría y los SPs (SESSION_CONTEXT).
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IContextoUsuario, ContextoUsuarioHttp>();
 
 // Autenticación de Windows (Kerberos/NTLM). En IIS se usa la autenticación de Windows del propio IIS.
 builder.Services.AddAuthentication(NegotiateDefaults.AuthenticationScheme).AddNegotiate();
@@ -35,10 +42,16 @@ builder.Services.AddAuthorizationBuilder()
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-builder.Services.AddControllers();
+// Errores de validación con el nombre del campo como en el JSON (noEmpleado, no NoEmpleado).
+builder.Services.AddControllers(options =>
+    options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()));
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+// Auditoría de TODAS las llamadas a /api. Va primero para registrar el código final
+// de la respuesta, incluidos errores y accesos denegados.
+app.UseMiddleware<AuditoriaPeticionesMiddleware>();
 
 // Encabezados de seguridad básicos. Se agregan justo antes de enviar la respuesta
 // para que también vayan en las respuestas de error.
@@ -69,6 +82,11 @@ app.UseDefaultFiles();
 app.MapStaticAssets();
 
 app.UseAuthentication();
+
+// CSRF: los cambios a /api deben traer el encabezado X-GestionTI-Csrf (después de
+// autenticar, para que el rechazo quede auditado con el usuario).
+app.UseMiddleware<CsrfHeaderMiddleware>();
+
 app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
